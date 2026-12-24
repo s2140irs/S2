@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>VØX</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#09090b;
+color:#e4e6ed;
+font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+text-align:center;
+}
+header{
+padding:30px 20px;
+border-bottom:1px solid #252529;
+}
+.logo{
+font-size:48px;
+font-weight:900;
+letter-spacing:10px;
+}
+.subtitle{
+font-size:10px;
+letter-spacing:3px;
+color:#999;
+}
+main{
+max-width:480px;
+margin:auto;
+padding:35px 20px 120px;
+}
+h2{font-size:25px}
+.muted{color:#999;font-size:13px}
+.talk{
+width:190px;
+height:190px;
+border-radius:50%;
+border:3px solid #c0c0c0;
+background:linear-gradient(145deg,#303035,#101014);
+color:white;
+font-size:23px;
+font-weight:bold;
+margin:40px auto;
+box-shadow:0 0 30px #ffffff12;
+touch-action:none;
+user-select:none;
+-webkit-user-select:none;
+}
+.talk.active{
+background:#c0c0c0;
+color:#09090b;
+box-shadow:0 0 35px #ffffff55;
+}
+nav{
+position:fixed;
+bottom:0;
+left:0;
+width:100%;
+display:flex;
+background:#151518;
+border-top:1px solid #333;
+padding:15px 0 calc(15px + env(safe-area-inset-bottom));
+}
+nav button{
+flex:1;
+border:none;
+background:none;
+color:#c0c0c0;
+font-size:13px;
+}
+.panel{display:none}
+.panel.visible{display:block}
+input,.action,.channel{
+width:100%;
+padding:16px;
+margin:8px 0;
+border-radius:12px;
+border:1px solid #444;
+background:#202024;
+color:white;
+font-size:16px;
+}
+.action{
+background:#c0c0c0;
+color:black;
+font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">VØX</div>
+<div class="subtitle">YOUR VOICE. YOUR RULES.</div>
+</header>
+
+<main>
+
+<section id="radio" class="panel visible">
+<p class="muted">CANAL ACTUEL</p>
+<h2 id="current">Général</h2>
+<p class="muted">Mode démonstration</p>
+<button class="talk" id="talk">PARLER</button>
+<p id="status">En attente</p>
+</section>
+
+<section id="channels" class="panel">
+<h2>Mes canaux</h2>
+<div id="list"></div>
+<input id="channelName" placeholder="Nom du canal">
+<button class="action" onclick="createChannel()">
+Créer un canal
+</button>
+</section>
+
+<section id="contacts" class="panel">
+<h2>Contacts</h2>
+<p class="muted">Aucun contact pour le moment.</p>
+</section>
+
+<section id="profile" class="panel">
+<h2>Mon profil</h2>
+<input id="pseudo" placeholder="Ton pseudonyme">
+<button class="action" onclick="saveProfile()">
+Enregistrer
+</button>
+<p id="saved"></p>
+<p class="muted">VØX V0.1 — Prototype</p>
+<p class="muted">Chiffrement vocal à intégrer</p>
+</section>
+
+</main>
+
+<nav>
+<button onclick="show('radio')">Radio</button>
+<button onclick="show('channels')">Canaux</button>
+<button onclick="show('contacts')">Contacts</button>
+<button onclick="show('profile')">Profil</button>
+</nav>
+
+<script>
+const talk=document.getElementById('talk');
+const status=document.getElementById('status');
+
+function show(id){
+document.querySelectorAll('.panel').forEach(p=>{
+p.classList.remove('visible');
+});
+document.getElementById(id).classList.add('visible');
+}
+
+function start(e){
+e.preventDefault();
+talk.setPointerCapture(e.pointerId);
+talk.classList.add('active');
+talk.textContent='ACTIF';
+status.textContent='Transmission simulée';
+}
+
+function stop(){
+talk.classList.remove('active');
+talk.textContent='PARLER';
+status.textContent='En attente';
+}
+
+talk.addEventListener('pointerdown',start);
+talk.addEventListener('pointerup',stop);
+talk.addEventListener('pointercancel',stop);
+talk.addEventListener('lostpointercapture',stop);
+window.addEventListener('blur',stop);
+
+let channels=JSON.parse(
+localStorage.getItem('voxChannels')||
+'["Général","Privé"]'
+);
+
+function render(){
+const list=document.getElementById('list');
+list.replaceChildren();
+channels.forEach(name=>{
+const button=document.createElement('button');
+button.className='channel';
+button.textContent=name;
+button.onclick=()=>{
+document.getElementById('current').textContent=name;
+show('radio');
+};
+list.appendChild(button);
+});
+}
+
+function createChannel(){
+const input=document.getElementById('channelName');
+const name=input.value.trim();
+if(!name||channels.includes(name))return;
+channels.push(name);
+localStorage.setItem('voxChannels',JSON.stringify(channels));
+input.value='';
+render();
+}
+
+function saveProfile(){
+localStorage.setItem('voxPseudo',
+document.getElementById('pseudo').value);
+document.getElementById('saved').textContent='Profil enregistré';
+}
+
+document.getElementById('pseudo').value=
+localStorage.getItem('voxPseudo')||'';
+
+render();
+</script>
+
+</body>
+</html>
